@@ -28,7 +28,7 @@ export const toActivityItem = (a: ActivityResponse): Activity => {
     date: formatDate(a.startTime),
     icon: style.icon,
     color: style.color,
-    backgroundColor: `${style.color}26`, // mesma cor com ~15% de opacidade
+    backgroundColor: `${style.color}26`,
   };
 };
 

@@ -1,13 +1,15 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
+import ActivityList from "../activities/ActivityList";
+import { toActivityItem } from "@/utils/activityMapper";
+import type { ActivityResponse } from "@/services/activityService";
 
-import ActivityList from '../activities/ActivityList';
-import { useActivities } from '@/hooks/useActivities';
-import { toActivityItem } from '@/utils/activityMapper';
+interface Props {
+  activities: ActivityResponse[];
+  loading: boolean;
+}
 
-const RecentActivities = () => {
-  const { activities, loading } = useActivities(3);
-
+const RecentActivities = ({ activities, loading }: Props) => {
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
@@ -29,8 +31,8 @@ const RecentActivities = () => {
 
       {loading ? (
         <p className="py-6 text-center text-[#6C757D]">Loading...</p>
-        ) : (
-          <ActivityList activities={activities.map(toActivityItem)} />
+      ) : (
+        <ActivityList activities={activities.map(toActivityItem)} />
       )}
     </motion.section>
   );
