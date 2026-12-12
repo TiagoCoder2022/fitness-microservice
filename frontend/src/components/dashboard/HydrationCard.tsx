@@ -1,12 +1,6 @@
-
-import { useState } from 'react';
-import { Droplets, Plus } from 'lucide-react';
-import { motion } from 'framer-motion';
-
-interface HydrationCardProps {
-  initialAmount?: number;
-  dailyGoal?: number;
-}
+import { Droplets, Plus } from "lucide-react";
+import { motion } from "framer-motion";
+import { useHydration } from "@/hooks/useHydration";
 
 const SEGMENTS = 12;
 
@@ -29,23 +23,16 @@ const getSegmentCoordinates = (index: number) => {
   };
 };
 
-const HydrationCard = ({
-  initialAmount = 1500,
-  dailyGoal = 2000,
-}: HydrationCardProps) => {
-  const [consumed, setConsumed] = useState(initialAmount);
+const HydrationCard = () => {
+  const { summary, loading, adding, error, add } = useHydration();
+
+  const consumed = summary?.consumedMl ?? 0;
+  const dailyGoal = summary?.goalMl ?? 2000;
 
   const progress =
-    dailyGoal > 0
-      ? Math.min((consumed / dailyGoal) * 100, 100)
-      : 0;
-
+    dailyGoal > 0 ? Math.min((consumed / dailyGoal) * 100, 100) : 0;
   const filledSegments = Math.round((progress / 100) * SEGMENTS);
   const remaining = Math.max(dailyGoal - consumed, 0);
-
-  const handleAddWater = (amount: number) => {
-    setConsumed((current) => current + amount);
-  };
 
   return (
     <section className="glass-card rounded-3xl p-6">
@@ -95,7 +82,7 @@ const HydrationCard = ({
                 y1={coordinates.y1}
                 x2={coordinates.x2}
                 y2={coordinates.y2}
-                stroke={isFilled ? '#42B8CE' : '#E9ECEF'}
+                stroke={isFilled ? "#42B8CE" : "#E9ECEF"}
                 strokeWidth="9"
                 strokeLinecap="round"
                 initial={{ opacity: 0 }}
@@ -134,7 +121,7 @@ const HydrationCard = ({
         <span>
           {remaining > 0
             ? `${(remaining / 1000).toFixed(1)}L remaining`
-            : 'Daily goal completed!'}
+            : "Daily goal completed!"}
         </span>
 
         <span>{(dailyGoal / 1000).toFixed(1)}L</span>
@@ -142,22 +129,27 @@ const HydrationCard = ({
 
       {/* Quick add */}
       <div className="mt-6 border-t border-[#E9ECEF] pt-5">
-        <p className="mb-3 text-sm font-medium text-[#6C757D]">
-          Quick add
-        </p>
+        <p className="mb-3 text-sm font-medium text-[#6C757D]">Quick add</p>
 
         <div className="grid grid-cols-3 gap-2">
           {[250, 500, 750].map((amount) => (
             <button
               key={amount}
               type="button"
-              onClick={() => handleAddWater(amount)}
+              onClick={() => add(amount)}
+              disabled={loading || adding}
               className="flex items-center justify-center gap-1 rounded-xl border border-[#E9ECEF] bg-white/50 px-2 py-3 text-sm text-[#6C757D] transition hover:border-cyan-400 hover:bg-cyan-50 hover:text-cyan-600"
             >
               <Plus size={14} />
               {amount}ml
             </button>
           ))}
+
+          {error && (
+            <p role="alert" className="mt-3 text-center text-xs text-red-500">
+              {error}
+            </p>
+          )}
         </div>
       </div>
     </section>
