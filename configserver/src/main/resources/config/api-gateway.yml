@@ -23,6 +23,10 @@ spring:
               uri: lb://AI-SERVICE
               predicates:
                 - Path=/api/recommendations/**
+            - id: hydration
+              uri: lb://ACTIVITY-SERVICE
+              predicates:
+                - Path=/api/hydration/**
 
 server:
   port: 8080
