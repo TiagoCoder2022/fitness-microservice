@@ -1,0 +1,14 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: keycloak
+    command: start-dev
+    ports:
+      - "127.0.0.1:8181:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./keycloak/themes/aura:/opt/keycloak/themes/aura:ro
+
+volumes:
+  keycloak_data:
+    name: keycloak_data
