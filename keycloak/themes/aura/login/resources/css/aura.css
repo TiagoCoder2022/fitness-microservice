@@ -1,0 +1,68 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --keycloak-logo-url: url("../img/aura-logo.svg");
+  --keycloak-logo-height: 56px;
+  --keycloak-logo-width: 180px;
+  --keycloak-card-top-color: #52b788;
+
+  --pf-v5-global--primary-color--100: #52b788;
+  --pf-v5-global--primary-color--200: #3f9a70;
+  --pf-v5-global--link--Color: #3f9a70;
+  --pf-v5-global--link--Color--hover: #2f7a58;
+  --pf-v5-global--Color--100: #2b2d42;
+  --pf-v5-global--Color--200: #6c757d;
+  --pf-v5-global--FontFamily--sans-serif: "Plus Jakarta Sans", system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading--sans-serif: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* fundo no clima do app */
+.login-pf body {
+  background: linear-gradient(135deg, #eaf4f4 0%, #d9f2e3 50%, #d6eaf3 100%);
+  background-attachment: fixed;
+}
+
+/* cartão de vidro */
+.pf-v5-c-login__main {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 28px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+#kc-page-title {
+  color: #2b2d42;
+  font-weight: 700;
+}
+
+/* campos */
+.pf-v5-c-form-control {
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+}
+.pf-v5-c-form-control input {
+  background: transparent;
+  color: #2b2d42;
+}
+
+/* botão principal */
+.pf-v5-c-button.pf-m-primary {
+  background: linear-gradient(135deg, #52b788 0%, #5fafd0 100%);
+  border: none;
+  border-radius: 20px;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 8px 25px rgba(95, 175, 208, 0.35);
+}
+.pf-v5-c-button.pf-m-primary:hover {
+  filter: brightness(1.05);
+}
+
+/* botão do Google */
+a[id^="social-"] {
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  color: #2b2d42;
+  font-weight: 600;
+}
