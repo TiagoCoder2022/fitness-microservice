@@ -6,3 +6,5 @@ build/
 *.log
 .vscode/
 frontend/node_modules
+keycloak-data-backup*/
+keycloak-export/
