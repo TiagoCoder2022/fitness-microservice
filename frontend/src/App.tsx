@@ -14,13 +14,13 @@ import { setCredentials, logout } from './store/authSlice';
 import { useAppDispatch } from './store/hooks';
 import Activities from './pages/Activities';
 import Sidebar from './components/layout/Sidebar';
-import Register from './pages/Register';
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="relative min-h-dvh w-full overflow-hidden"
-      style={{ background: 'var(--bg-primary)' }}
+      style={{ background: "var(--bg-primary)" }}
     >
       {/* Desktop: sidebar fixa */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block lg:w-64">
@@ -45,8 +45,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const location = useLocation();
-  const { token, tokenData, loginInProgress } = useContext(AuthContext)
-  const dispatch = useAppDispatch()
+  const { token, tokenData, loginInProgress } = useContext(AuthContext);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (token && tokenData) {
@@ -61,11 +61,11 @@ export default function App() {
           token,
           userId: tokenData.sub,
         }),
-      )
+      );
     } else if (!loginInProgress) {
-      dispatch(logout())
+      dispatch(logout());
     }
-  }, [token, tokenData, loginInProgress, dispatch])
+  }, [token, tokenData, loginInProgress, dispatch]);
 
   if (loginInProgress) {
     return <div>Loading...</div>;
@@ -74,11 +74,11 @@ export default function App() {
   return (
     <div
       style={{
-        width: '100%',
-        minHeight: '100dvh',
-        background: '#EAF4F4',
-        display: 'flex',
-        justifyContent: 'center',
+        width: "100%",
+        minHeight: "100dvh",
+        background: "#EAF4F4",
+        display: "flex",
+        justifyContent: "center",
       }}
     >
       <AnimatePresence mode="wait">
@@ -88,52 +88,73 @@ export default function App() {
             element={
               <div
                 style={{
-                  position: 'relative',
-                  width: '100%',                  
-                  margin: '0 auto',
-                  minHeight: '100dvh',
-                  overflow: 'hidden',
+                  position: "relative",
+                  width: "100%",
+                  margin: "0 auto",
+                  minHeight: "100dvh",
+                  overflow: "hidden",
                 }}
               >
                 <Login />
               </div>
             }
           />
-          <Route path="/register" element={<Register />} />
           <Route
             path="/dashboard"
             element={
-              <AppShell>
-                <Dashboard />
-              </AppShell>
+              <ProtectedRoute>
+                <AppShell>
+                  <Dashboard />
+                </AppShell>
+              </ProtectedRoute>
             }
-          />          
+          />
           <Route
             path="/discover"
             element={
-              <AppShell>
-                <Discover />
-              </AppShell>
+              <ProtectedRoute>
+                <AppShell>
+                  <Discover />
+                </AppShell>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/profile"
             element={
-              <AppShell>
-                <Profile />
-              </AppShell>
+              <ProtectedRoute>
+                <AppShell>
+                  <Profile />
+                </AppShell>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/activities"
             element={
-              <AppShell>
-                <Activities />
-              </AppShell>
+              <ProtectedRoute>
+                <AppShell>
+                  <Activities />
+                </AppShell>
+              </ProtectedRoute>
             }
           />
-          <Route path="/add-activity" element={<AddActivity />} />
-          <Route path="/activity/:id" element={<ActivityDetail />} />          
+          <Route
+            path="/add-activity"
+            element={
+              <ProtectedRoute>
+                <AddActivity />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/activity/:id"
+            element={
+              <ProtectedRoute>
+                <ActivityDetail />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </AnimatePresence>
     </div>
