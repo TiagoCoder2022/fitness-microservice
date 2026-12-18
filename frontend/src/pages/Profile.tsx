@@ -1,6 +1,7 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 import { AuthContext } from "react-oauth2-code-pkce";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import {
   Settings,
   Trophy,
@@ -13,13 +14,10 @@ import {
   Flame,
 } from "lucide-react";
 import GradientBg from "../components/effects/GradientBg";
-
-const menuItems = [
-  { label: "My Goals", icon: Target, subtitle: "3 active goals" },
-  { label: "Achievements", icon: Trophy, subtitle: "12 badges earned" },
-  { label: "Workout History", icon: Calendar, subtitle: "48 workouts logged" },
-  { label: "Settings", icon: Settings, subtitle: "Preferences & account" },
-];
+import BodyWeightCard from "@/components/profile/BodyWeightCard";
+import { useAppSelector } from "@/store/hooks";
+import { useActivities } from "@/hooks/useActivities";
+import { computeProfileStats } from "@/utils/profileStats";
 
 const achievements = [
   { icon: Award, label: "First 5K", color: "#FF9100" },
@@ -27,8 +25,22 @@ const achievements = [
   { icon: Flame, label: "100 Workouts", color: "#52B788" },
 ];
 
+const formatCalories = (kcal: number) =>
+  kcal >= 1000 ? `${(kcal / 1000).toFixed(1)}k` : String(kcal);
+
 const Profile: React.FC = () => {
+  const navigate = useNavigate();
   const { logOut, idToken } = useContext(AuthContext);
+  const user = useAppSelector((state) => state.auth.user);
+  const { activities, loading } = useActivities();
+
+  const stats = useMemo(() => computeProfileStats(activities), [activities]);
+
+  const displayName =
+    [user?.given_name, user?.family_name].filter(Boolean).join(" ") ||
+    user?.email ||
+    "Athlete";
+  const initial = displayName.charAt(0).toUpperCase();
 
   const handleSignOut = () =>
     logOut(
@@ -36,6 +48,44 @@ const Profile: React.FC = () => {
       undefined,
       idToken ? { id_token_hint: idToken } : undefined,
     );
+
+  const menuItems = [
+    { label: "My Goals", icon: Target, subtitle: "Weekly targets", path: null },
+    {
+      label: "Achievements",
+      icon: Trophy,
+      subtitle: "Badges and milestones",
+      path: null,
+    },
+    {
+      label: "Workout History",
+      icon: Calendar,
+      subtitle: loading
+        ? "Loading..."
+        : `${stats.totalWorkouts} workouts logged`,
+      path: "/activities",
+    },
+    {
+      label: "Settings",
+      icon: Settings,
+      subtitle: "Preferences & account",
+      path: null,
+    },
+  ];
+
+  const statCards = [
+    { label: "Workouts", value: loading ? "–" : String(stats.totalWorkouts) },
+    {
+      label: "Calories",
+      value: loading ? "–" : formatCalories(stats.totalCalories),
+    },
+    {
+      label: "Streak",
+      value: loading
+        ? "–"
+        : `${stats.streak} ${stats.streak === 1 ? "day" : "days"}`,
+    },
+  ];
 
   return (
     <div
@@ -78,13 +128,9 @@ const Profile: React.FC = () => {
             }}
           >
             <span
-              style={{
-                fontSize: "32px",
-                fontWeight: 700,
-                color: "#FFFFFF",
-              }}
+              style={{ fontSize: "32px", fontWeight: 700, color: "#FFFFFF" }}
             >
-              A
+              {initial}
             </span>
           </div>
           <h1
@@ -95,11 +141,11 @@ const Profile: React.FC = () => {
               marginBottom: "4px",
             }}
           >
-            Alex Johnson
+            {displayName}
           </h1>
-          <p style={{ fontSize: "14px", color: "#6C757D" }}>
-            Member since Jan 2025
-          </p>
+          {user?.email && (
+            <p style={{ fontSize: "14px", color: "#6C757D" }}>{user.email}</p>
+          )}
         </motion.div>
 
         {/* Stats Row */}
@@ -107,25 +153,13 @@ const Profile: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          style={{
-            display: "flex",
-            gap: "12px",
-            marginBottom: "32px",
-          }}
+          style={{ display: "flex", gap: "12px", marginBottom: "32px" }}
         >
-          {[
-            { label: "Workouts", value: "48" },
-            { label: "Calories", value: "24.5k" },
-            { label: "Streak", value: "7 days" },
-          ].map((stat) => (
+          {statCards.map((stat) => (
             <div
               key={stat.label}
               className="glass-card"
-              style={{
-                flex: 1,
-                padding: "16px",
-                textAlign: "center",
-              }}
+              style={{ flex: 1, padding: "16px", textAlign: "center" }}
             >
               <div
                 style={{
@@ -139,11 +173,7 @@ const Profile: React.FC = () => {
                 {stat.value}
               </div>
               <div
-                style={{
-                  fontSize: "12px",
-                  color: "#6C757D",
-                  fontWeight: 500,
-                }}
+                style={{ fontSize: "12px", color: "#6C757D", fontWeight: 500 }}
               >
                 {stat.label}
               </div>
@@ -151,7 +181,11 @@ const Profile: React.FC = () => {
           ))}
         </motion.div>
 
-        {/* Achievements */}
+        <div style={{ marginBottom: "24px" }}>
+          <BodyWeightCard />
+        </div>
+
+        {/* Achievements (placeholder até existir o sistema de badges) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -231,6 +265,8 @@ const Profile: React.FC = () => {
           {menuItems.map((item, index) => (
             <motion.button
               key={item.label}
+              type="button"
+              onClick={() => item.path && navigate(item.path)}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.6 + index * 0.1 }}
@@ -242,7 +278,7 @@ const Profile: React.FC = () => {
                 alignItems: "center",
                 gap: "16px",
                 border: "none",
-                cursor: "pointer",
+                cursor: item.path ? "pointer" : "default",
                 textAlign: "left",
                 width: "100%",
               }}
@@ -283,6 +319,7 @@ const Profile: React.FC = () => {
 
         {/* Logout */}
         <motion.button
+          type="button"
           onClick={handleSignOut}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
