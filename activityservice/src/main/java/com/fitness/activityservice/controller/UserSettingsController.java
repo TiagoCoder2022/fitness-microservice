@@ -16,7 +16,7 @@ public class UserSettingsController {
 
     @GetMapping
     public ResponseEntity<UserSettingsResponse> get(@RequestHeader("X-User-ID") String userId) {
-        return ResponseEntity.ok(new UserSettingsResponse(service.getWeightKg(userId)));
+        return ResponseEntity.ok(service.getSettings(userId));
     }
 
     @PutMapping
