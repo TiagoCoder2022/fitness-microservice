@@ -17,6 +17,13 @@ public class UserSettingsService {
 
     private final UserSettingsRepository repository;
 
+    public UserSettingsResponse getSettings(String userId) {
+        return repository.findByUserId(userId)
+                .filter(s -> s.getWeightKg() != null)
+                .map(s -> new UserSettingsResponse(s.getWeightKg(), true))
+                .orElse(new UserSettingsResponse(DEFAULT_WEIGHT_KG, false));
+    }
+
     public double getWeightKg(String userId) {
         return repository.findByUserId(userId)
                 .map(UserSettings::getWeightKg)
@@ -34,7 +41,7 @@ public class UserSettingsService {
         settings.setWeightKg(weightKg);
         repository.save(settings);
 
-        return new UserSettingsResponse(weightKg);
+        return new UserSettingsResponse(weightKg, true);
     }
 
     private void validateWeight(double weightKg) {
