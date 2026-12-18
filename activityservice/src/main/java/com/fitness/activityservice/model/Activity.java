@@ -26,6 +26,9 @@ public class Activity {
     private Integer duration;
     private Integer caloriesBurned;
     private LocalDateTime startTime;
+    private  CaloriesSource caloriesSource;
+
+    private ActivityIntensity intensity;
 
     @Field("metrics")
     private Map<String, Object> additionalMetrics;
