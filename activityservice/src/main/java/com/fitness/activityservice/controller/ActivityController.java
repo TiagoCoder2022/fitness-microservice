@@ -9,7 +9,6 @@ import com.fitness.activityservice.service.ActivityService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -59,7 +58,7 @@ public class ActivityController {
             @RequestHeader("X-User-ID") String userId,
             @RequestParam ActivityType type,
             @RequestParam @Min(1) @Max(1440) int duration,
-            @RequestParam ActivityIntensity intensity) {
+            @RequestParam(defaultValue = "MODERATE") ActivityIntensity intensity) {
 
         return ResponseEntity.ok(
                 activityService.estimateCalories(userId, type, duration, intensity)
